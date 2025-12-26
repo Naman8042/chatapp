@@ -1,24 +1,45 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+// app/_layout.tsx
+
+// -----------------------------------------------------------
+// Reanimated config (must run BEFORE importing 'react-native-reanimated')
+// Put this at the very top of your app entry file.
+// Ideally move these types into a `global.d.ts` file instead.
+// -----------------------------------------------------------
+
+interface ReanimatedConfig {
+  disableRenderPassAnimations?: boolean;
+  strict?: boolean;
+}
+
+declare global {
+  var _reanimated_config: ReanimatedConfig | undefined;
+}
+
+// Only set in dev to avoid changing production behaviour
+if (__DEV__) {
+  global._reanimated_config = {
+    disableRenderPassAnimations: false,
+    strict: false, // ❗ prefer to fix causes instead of silencing warnings
+  };
+}
+
+// now import reanimated so it can read global._reanimated_config
+// import 'react-native-reanimated';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import React from 'react';
+import './global.css';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
+  // const isAuthenticated = false; // replace with real auth
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <SafeAreaProvider>
       <Stack>
+        <Stack.Screen name="(screens)/login" options={{ headerShown: false }} />
+        <Stack.Screen name="(screens)/Signup" options={{ headerShown: false }} />
+        <Stack.Screen name="(screens)/chat/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
       </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
